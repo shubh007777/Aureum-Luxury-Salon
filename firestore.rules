@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidBooking(data) {
+      return data.serviceId is string &&
+             data.serviceName is string &&
+             data.userId == request.auth.uid &&
+             data.userEmail is string &&
+             data.userName is string &&
+             data.date is string &&
+             data.time is string &&
+             data.price is string;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 
+        (request.auth.token.email.lower() in ['kumarshubh8750@gmail.com', 'vani8750123@gmail.com', 'vanisharma8750@gmail.com']);
+    }
+
+    // Bookings collection
+    match /bookings/{bookingId} {
+      allow create: if isSignedIn();
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (
+          resource.data.userId == request.auth.uid && 
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+          request.resource.data.status == 'cancelled'
+        )
+      );
+      
+      allow delete: if isAdmin();
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Connection test collection
+    match /_connection_test_/{docId} {
+      allow read: if true;
+    }
+  }
+}

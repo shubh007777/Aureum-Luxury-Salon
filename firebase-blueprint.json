@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "booking": {
+      "title": "Booking",
+      "description": "A luxury ritual reservation",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "price": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "serviceName", "userId", "date", "time", "price"]
+    }
+  },
+  "firestore": {
+    "bookings": {
+      "schema": "booking",
+      "description": "Collection of ritual bookings"
+    }
+  }
+}
